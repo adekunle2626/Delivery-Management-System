@@ -61,8 +61,8 @@ export const createDelivery = async (req: Request, res: Response) => {
       coordinates: pickupCoordinates,
     },
     deliveryAddress: {
-        address: deliveryAddress,
-        coordinates: deliveryCoordinates
+      address: deliveryAddress,
+      coordinates: deliveryCoordinates,
     },
     distance: distance,
     deliveryFee: deliveryFee,
@@ -76,4 +76,57 @@ export const createDelivery = async (req: Request, res: Response) => {
       phone: user.phone,
     },
   });
+};
+
+export const getDeliveries = async (req: Request, res: Response) => {
+  const user = req.user!;
+
+  const filter: any = user.role === "admin" ? {} : { customer: user._id };
+
+  // filter by delivery status
+  const allowedStatuses = [
+    "pending",
+    "assigned",
+    "picked_up",
+    "in_transit",
+    "delivered",
+    "cancelled",
+    "failed",
+  ];
+  const filterStatus = req.query.status;
+
+  if (filterStatus && !allowedStatuses.includes(filterStatus.toString())) {
+    return res.status(400).json({ message: "Invalid delivery status" });
+  }
+
+  if (filterStatus) {
+    filter.status = filterStatus;
+  }
+
+  const deliveries = await Delivery.find(filter)
+    .sort({ createdAt: -1 })
+    .populate("customer", "firstName lastName");
+
+  return res.status(200).json({ deliveries, count: deliveries.length });
+};
+
+export const getDelivery = async (req: Request, res: Response) => {
+  const user = req.user!;
+  const deliverId = req.params.id;
+
+  const filter =
+    user.role === "admin"
+      ? { _id: deliverId }
+      : { _id: deliverId, customer: user._id };
+
+  const delivery = await Delivery.findOne(filter).populate(
+    "customer",
+    "firstName lastName",
+  );
+
+  if (!delivery) {
+    return res.status(404).json({ message: "Application not found" });
+  }
+
+  return res.status(200).json(delivery);
 };
