@@ -23,6 +23,7 @@ const outputFile = "./swagger-output.json";
 const endpointsFiles = [
   "./src/routes/authRoutes.ts",
   "./src/routes/driverRoutes.ts",
+  "./src/routes/deliveryRoutes.ts",
 ];
 
 const generateSwaggerDocs = swaggerAutogen();

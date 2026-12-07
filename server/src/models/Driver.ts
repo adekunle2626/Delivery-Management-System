@@ -2,7 +2,6 @@ import { model, Schema, Types } from "mongoose";
 
 export interface IDriverProfile {
   user: Types.ObjectId;
-  isOnline: boolean;
   isAvailable: boolean;
   vehicle: string;
   plateNumber: string;
@@ -21,7 +20,6 @@ const driverProfileSchema = new Schema<IDriverProfile>(
       required: true,
       unique: true,
     },
-    isOnline: { type: Boolean, required: true, default: false },
     isAvailable: { type: Boolean, required: true, default: false },
     vehicle: { type: String, required: true },
     plateNumber: {

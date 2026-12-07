@@ -8,6 +8,7 @@ export interface IUser {
   phone: string;
   password: string;
   role: "customer" | "driver" | "admin";
+  isOnline: boolean;
   isActive: boolean;
   isEmailVerified: boolean;
   refreshToken?: string | null;
@@ -63,6 +64,8 @@ const userSchema = new Schema<IUser, UserModel, IUserMethods>(
       enum: ["customer", "driver", "admin"],
       default: "customer",
     },
+
+    isOnline: { type: Boolean, required: true, default: false },
 
     isActive: {
       type: Boolean,

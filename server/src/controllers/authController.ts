@@ -67,11 +67,13 @@ export const login = async (req: Request, res: Response) => {
       .json({ message: "Your account has been deactivated" });
   }
 
+  user.isOnline = true;
+  await user.save();
+
   if (user.role === "driver") {
     const profile = await DriverProfile.findOne({ user: user._id });
 
     if (profile?.verificationStatus === "approved") {
-      profile.isOnline = true;
       profile.isAvailable = true;
 
       await profile?.save();
@@ -113,6 +115,7 @@ export const logout = async (req: Request, res: Response) => {
 
   // nullify user's refresh token when logged out
   user.refreshToken = null;
+  user.isOnline = false;
   await user.save();
 
   // if the user is a driver, change their statuses
@@ -120,7 +123,6 @@ export const logout = async (req: Request, res: Response) => {
     const profile = await DriverProfile.findOne({ user: user._id });
 
     if (profile) {
-      profile.isOnline = false;
       profile.isAvailable = false;
 
       profile.save();

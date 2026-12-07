@@ -8,6 +8,7 @@ import swaggerUi from "swagger-ui-express";
 import authRoutes from "./routes/authRoutes";
 import errorHandler from "./middleware/errorHandler";
 import driverRoutes from "./routes/driverRoutes"
+import deliveryRoutes from "./routes/deliveryRoutes"
 
 const swaggerFile = require("./config/swagger-output.json");
 
@@ -22,6 +23,7 @@ app.get("/", (_req, res) => {
 
 app.use("/api", authRoutes);
 app.use("/api", driverRoutes);
+app.use("/api", deliveryRoutes);
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerFile));
 

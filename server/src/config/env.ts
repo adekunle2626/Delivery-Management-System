@@ -37,4 +37,5 @@ export const env = {
   adminEmail: process.env.ADMIN_EMAIL,
   adminPhone: process.env.ADMIN_PHONE,
   adminPassword: process.env.ADMIN_PASSWORD,
+
 };
