@@ -130,6 +130,12 @@ export const updateDriverVerification = async (req: Request, res: Response) => {
     return res.status(404).json({ message: "Driver's profile not found" });
   }
 
+  if (profile.verificationStatus === "approved") {
+    profile.isAvailable = true;
+
+    await profile.save();
+  }
+
   return res.status(200).json({
     message: "Driver verification status updated successfully",
     profile,

@@ -22,6 +22,7 @@ export const register = async (req: Request, res: Response) => {
     email,
     password,
     role,
+    isOnline: true,
   });
 
   //   accessToken

@@ -24,6 +24,7 @@ const endpointsFiles = [
   "./src/routes/authRoutes.ts",
   "./src/routes/driverRoutes.ts",
   "./src/routes/deliveryRoutes.ts",
+  "./src/routes/assignmentRoutes.ts",
 ];
 
 const generateSwaggerDocs = swaggerAutogen();

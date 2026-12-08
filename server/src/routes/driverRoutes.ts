@@ -12,6 +12,7 @@ import {
   updateProfileSchema,
 } from "../validator/profileValidator";
 import { updateDriverVerification } from "../controllers/driverProfileController";
+import { requireAdmin } from "../middleware/admin";
 
 const router = Router();
 
@@ -50,7 +51,9 @@ router.patch(
 router.patch(
   "/driver/profiles/:id/verification",
   /* #swagger.tags = ['Drivers'] */
-  /* #swagger.security = [{ "bearerAuth": [] }] */ updateDriverVerification,
+  /* #swagger.security = [{ "bearerAuth": [] }] */
+  requireAdmin,
+  updateDriverVerification,
 );
 
 export default router;
