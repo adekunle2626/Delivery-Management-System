@@ -3,11 +3,17 @@ import { Assignment } from "../models/Assignment";
 import { Delivery } from "../models/Delivery";
 import DriverProfile from "../models/Driver";
 import { assignDriver } from "../utils/assignDriver";
-import { string } from "zod";
+import uploadToCloudinary from "../utils/uploadToCloudinary";
 
 export const rejectAssignment = async (req: Request, res: Response) => {
   const assignmentId = req.params.id;
   const user = req.user!;
+
+  if (user.role !== "driver") {
+    return res
+      .status(403)
+      .json({ message: "Only drivers can pick up deliveries" });
+  }
 
   // find the driver
   const driver = await DriverProfile.findOne({ user: user._id });
@@ -19,11 +25,6 @@ export const rejectAssignment = async (req: Request, res: Response) => {
   }
 
   //   find the assignment that matches the driver
-  //   const assignment = await Assignment.findOne({
-  //     _id: assignmentId,
-  //     driver: driver!._id,
-  //   });
-
   const assignment = await Assignment.findById(assignmentId);
   if (!assignment) {
     return res.status(404).json({ message: "Assignment not found" });
@@ -50,16 +51,19 @@ export const rejectAssignment = async (req: Request, res: Response) => {
   await driver.save();
 
   // update the deliver status as well
-  await Delivery.findByIdAndUpdate(assignment.delivery, {
-    status: "pending",
-  });
+  await Delivery.findByIdAndUpdate(
+    assignment.delivery,
+    {
+      status: "pending",
+    },
+    { new: true },
+  );
 
   //   trigger the assignDriver func so as to find another driver for the delivery
-  const newAssignment = await assignDriver(String(assignment.delivery));
+  await assignDriver(String(assignment.delivery));
 
   return res.status(201).json({
     message: "Assignment rejected successfully",
-    reassignment: newAssignment,
   });
 };
 
@@ -67,16 +71,26 @@ export const acceptAssignment = async (req: Request, res: Response) => {
   const user = req.user!;
   const assignmentId = req.params.id;
 
+  if (user.role !== "driver") {
+    return res
+      .status(403)
+      .json({ message: "Only drivers can pick up deliveries" });
+  }
+
   const driver = await DriverProfile.findOne({ user: user._id });
 
   if (!driver) {
     return res.status(404).json({ message: "Driver not found" });
   }
 
-  const assignment = await Assignment.findOne({
-    _id: assignmentId,
-    driver: driver._id,
-  });
+  const assignment = await Assignment.findById(assignmentId);
+  if (!assignment) {
+    return res.status(404).json({ message: "Assignment not found" });
+  }
+
+  if (String(assignment.driver) !== String(driver._id)) {
+    return res.status(403).json({ message: "Forbidden" });
+  }
 
   if (!assignment) {
     return res.status(404).json({ message: "Assignment not found" });
@@ -99,10 +113,131 @@ export const acceptAssignment = async (req: Request, res: Response) => {
   driver.save();
 
   // update the delivery status as well
-  await Delivery.findByIdAndUpdate(assignment.delivery, { status: "assigned" });
+  await Delivery.findByIdAndUpdate(
+    assignment.delivery,
+    { status: "assigned" },
+    { new: true },
+  );
 
   return res.status(200).json({
     message: "Assignment accepted successfully",
     assignment,
   });
+};
+
+export const pickupDelivery = async (req: Request, res: Response) => {
+  const user = req.user!;
+  const assignmentId = req.params.id;
+
+  if (user.role !== "driver") {
+    return res
+      .status(403)
+      .json({ message: "Only drivers can pick up deliveries" });
+  }
+
+  const driver = await DriverProfile.findOne({ user: user._id });
+  if (!driver) {
+    return res.status(404).json({ message: "Driver not found" });
+  }
+
+  const assignment = await Assignment.findById(assignmentId);
+
+  if (!assignment) {
+    return res.status(404).json({ message: "Assignment not found" });
+  }
+
+  if (String(assignment.driver) !== String(driver._id)) {
+    return res.status(403).json({ message: "Forbidden" });
+  }
+
+  const delivery = await Delivery.findById(assignment.delivery);
+
+  if (!delivery) {
+    return res.status(404).json({ message: "Delivery not found" });
+  }
+
+  //   only accepts assignment thats accepted and delivery status thats assigned
+  if (assignment.status !== "accepted" || delivery.status !== "assigned") {
+    return res
+      .status(400)
+      .json({ message: "Package can no longer be picked up" });
+  }
+
+  delivery.status = "in_transit";
+  await delivery.save();
+
+  return res.status(200).json({
+    message: "Package successfully picked up",
+    assignment,
+    driver: {
+      name: `${user.firstName} ${user.lastName}`,
+      vehicle: driver.vehicle,
+    },
+  });
+};
+
+export const completeDelivery = async (req: Request, res: Response) => {
+  const user = req.user!;
+  const assignmentId = req.params.id;
+
+  if (user.role !== "driver") {
+    return res
+      .status(403)
+      .json({ message: "Only drivers can complete deliveries" });
+  }
+
+  const driver = await DriverProfile.findOne({ user: user._id });
+  if (!driver) {
+    return res.status(404).json({ message: "Driver not found" });
+  }
+
+  const assignment = await Assignment.findById(assignmentId);
+
+  if (!assignment) {
+    return res.status(404).json({ message: "Assignment not found" });
+  }
+
+  if (String(assignment.driver) !== String(driver._id)) {
+    return res.status(403).json({ message: "Forbidden" });
+  }
+
+  const delivery = await Delivery.findById(assignment.delivery);
+
+  if (!delivery) {
+    return res.status(404).json({ message: "Delivery not found" });
+  }
+
+  if (assignment.status !== "accepted" || delivery.status !== "in_transit") {
+    return res.status(400).json({ message: "Package cannot be delivered" });
+  }
+
+  // check if the driver uploads a pic(proof of complete delivery)
+  if (!req.file) {
+    return res
+      .status(400)
+      .json({ message: "You must upload a proof of delivery" });
+  }
+
+  const proof = await uploadToCloudinary(
+    req.file.buffer,
+    req.file.originalname,
+  );
+
+  const proofOfDelivery = {
+    url: proof.secure_url,
+    publicId: proof.public_id,
+  };
+
+  // update the delivery document's POD to match what the driver's uploaded and update other expected fields
+  delivery.proofOfDelivery = proofOfDelivery;
+  delivery.status = "delivered";
+  delivery.completedAt = new Date();
+  await delivery.save();
+
+  driver.isAvailable = true;
+  await driver.save();
+
+  return res
+    .status(200)
+    .json({ message: "Delivery completed successfully", delivery });
 };

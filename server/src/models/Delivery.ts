@@ -3,7 +3,6 @@ import { Schema, Types, model } from "mongoose";
 export type DeliveryStatus =
   | "pending"
   | "assigned"
-  | "picked_up"
   | "in_transit"
   | "delivered"
   | "cancelled"
@@ -44,11 +43,14 @@ export interface IDelivery {
   // Tracking
   status: DeliveryStatus;
   completedAt?: Date;
+  proofOfDelivery?: {
+    url?: string;
+    publicId?: string;
+  };
 
   createdAt: Date;
   updatedAt: Date;
 }
-
 
 const locationSchema = new Schema(
   {
@@ -154,6 +156,10 @@ const deliverySchema = new Schema<IDelivery>(
       ],
       default: "pending",
     },
+    proofOfDelivery: {
+      url: { type: String },
+      publicId: { type: String },
+    },
     completedAt: {
       type: Date,
     },
@@ -162,4 +168,3 @@ const deliverySchema = new Schema<IDelivery>(
 );
 
 export const Delivery = model<IDelivery>("Delivery", deliverySchema);
-
