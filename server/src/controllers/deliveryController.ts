@@ -4,7 +4,7 @@ import { Delivery } from "../models/Delivery";
 import { geocodeAddress } from "../services/geocodingService";
 import { getRouteDistance } from "../services/distanceService";
 import { calculateDeliveryFee } from "../services/pricingService";
-import { assignDriver } from "../utils/assignDriver";
+import { assignDriver } from "../services/assignDriver";
 
 export const createDelivery = async (req: Request, res: Response) => {
   const {

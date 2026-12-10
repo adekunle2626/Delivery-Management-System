@@ -2,8 +2,8 @@ import { Request, Response } from "express";
 import { Assignment } from "../models/Assignment";
 import { Delivery } from "../models/Delivery";
 import DriverProfile from "../models/Driver";
-import { assignDriver } from "../utils/assignDriver";
-import uploadToCloudinary from "../utils/uploadToCloudinary";
+import { assignDriver } from "../services/assignDriver";
+import uploadToCloudinary from "../services/uploadToCloudinary";
 
 export const rejectAssignment = async (req: Request, res: Response) => {
   const assignmentId = req.params.id;

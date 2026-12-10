@@ -1,6 +1,7 @@
 import { Assignment } from "../models/Assignment";
 import { Delivery } from "../models/Delivery";
 import DriverProfile from "../models/Driver";
+import assignmentQueue from "../queue/assignmentQueue";
 
 export const assignDriver = async (deliveryId: string) => {
   // find prev delivery assignments
@@ -27,6 +28,13 @@ export const assignDriver = async (deliveryId: string) => {
     driver: driver._id,
     expiresAt: new Date(Date.now() + 10 * 60 * 1000),
   });
+
+  // create the job queue schedules the assignment exipration
+  await assignmentQueue.add(
+    "assignment-expiration",
+    { assignmentId: assignment._id },
+    { delay: 10 * 60 * 1000 },
+  );
 
   driver.isAvailable = false;
   await driver.save();

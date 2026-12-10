@@ -7,9 +7,10 @@ import { connectDb } from "./config/database";
 import swaggerUi from "swagger-ui-express";
 import authRoutes from "./routes/authRoutes";
 import errorHandler from "./middleware/errorHandler";
-import driverRoutes from "./routes/driverRoutes"
-import deliveryRoutes from "./routes/deliveryRoutes"
-import assignmentRoutes from "./routes/assignmentRoutes"
+import driverRoutes from "./routes/driverRoutes";
+import deliveryRoutes from "./routes/deliveryRoutes";
+import assignmentRoutes from "./routes/assignmentRoutes";
+import assignmentWorker from "./worker/assignmentWorker";
 
 const swaggerFile = require("./config/swagger-output.json");
 
@@ -25,7 +26,7 @@ app.get("/", (_req, res) => {
 app.use("/api", authRoutes);
 app.use("/api", driverRoutes);
 app.use("/api", deliveryRoutes);
-app.use("/api", assignmentRoutes)
+app.use("/api", assignmentRoutes);
 
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerFile));
 
@@ -60,6 +61,7 @@ const shutdown = async () => {
     console.log("HTTP server closed");
 
     try {
+      await assignmentWorker.close(); // waits for active jobs to finish
       await mongoose.connection.close();
       console.log("MongoDB connection closed");
       process.exit(0);
