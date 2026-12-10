@@ -10,7 +10,10 @@ import errorHandler from "./middleware/errorHandler";
 import driverRoutes from "./routes/driverRoutes";
 import deliveryRoutes from "./routes/deliveryRoutes";
 import assignmentRoutes from "./routes/assignmentRoutes";
+
 import assignmentWorker from "./worker/assignmentWorker";
+import "./worker/pendingDeliveryWorker";
+import "./queue/pendingDeliveryQueue";
 
 const swaggerFile = require("./config/swagger-output.json");
 

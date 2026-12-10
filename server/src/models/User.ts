@@ -10,7 +10,6 @@ export interface IUser {
   role: "customer" | "driver" | "admin";
   isOnline: boolean;
   isActive: boolean;
-  isEmailVerified: boolean;
   refreshToken?: string | null;
   createdAt: Date;
   updatedAt: Date;
@@ -72,10 +71,6 @@ const userSchema = new Schema<IUser, UserModel, IUserMethods>(
       default: true,
     },
 
-    isEmailVerified: {
-      type: Boolean,
-      default: false,
-    },
     refreshToken: {
       type: String,
       default: null,

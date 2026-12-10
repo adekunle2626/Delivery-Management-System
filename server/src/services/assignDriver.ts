@@ -26,14 +26,14 @@ export const assignDriver = async (deliveryId: string) => {
   const assignment = await Assignment.create({
     delivery: deliveryId,
     driver: driver._id,
-    expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+    expiresAt: new Date(Date.now() + 5 * 60 * 1000),
   });
 
   // create the job queue schedules the assignment exipration
   await assignmentQueue.add(
     "assignment-expiration",
     { assignmentId: assignment._id },
-    { delay: 10 * 60 * 1000 },
+    { delay: 5 * 60 * 1000 },
   );
 
   driver.isAvailable = false;

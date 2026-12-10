@@ -10,7 +10,7 @@
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
     "swagger": "tsx src/config/swagger.ts",
-    "seed:admin": "tsx src/scripts/seedAdmin.ts"
+    "seed": "tsx src/scripts/seed.ts"
   },
   "keywords": [],
   "type": "commonjs",
