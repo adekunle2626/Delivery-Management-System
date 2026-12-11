@@ -3,7 +3,7 @@ import { rejectAssignment } from "../controllers/assignmentController";
 import {
   acceptAssignment,
   pickupDelivery,
-  completeDelivery,
+  completeDelivery,reportDeliveryIssue, failDelivery, cancelDelivery
 } from "../controllers/assignmentController";
 import { requireAuth } from "../middleware/auth";
 import upload from "../middleware/upload";
@@ -45,6 +45,27 @@ router.post(
   description: 'Proof of delivery image'
 } */
   completeDelivery,
+);
+
+router.post(
+  "/assignment/:id/report",
+  /* #swagger.tags = ['Assignments'] */
+  /* #swagger.security = [{ "bearerAuth": [] }] */
+  reportDeliveryIssue,
+);
+
+router.post(
+  "/assignment/:id/fail",
+  /* #swagger.tags = ['Assignments'] */
+  /* #swagger.security = [{ "bearerAuth": [] }] */
+  failDelivery,
+);
+
+router.post(
+  "/assignment/:id/cancel",
+  /* #swagger.tags = ['Assignments'] */
+  /* #swagger.security = [{ "bearerAuth": [] }] */
+  cancelDelivery,
 );
 
 export default router;

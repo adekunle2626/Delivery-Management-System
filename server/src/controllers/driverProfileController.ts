@@ -123,7 +123,7 @@ export const updateDriverVerification = async (req: Request, res: Response) => {
   const profile = await DriverProfile.findOneAndUpdate(
     { _id: driverProfileId },
     { verificationStatus },
-    { new: true, runValidators: true },
+    { returnDocument: "after", runValidators: true },
   );
 
   if (!profile) {

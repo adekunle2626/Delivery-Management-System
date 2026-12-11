@@ -15,7 +15,7 @@ const assignmentWorker = new Worker(
     const assignment = await Assignment.findOneAndUpdate(
       { _id: assignmentId, status: "awaiting_response" },
       { status: "expired" },
-      {returnDocument: "after"}
+      { returnDocument: "after" },
     );
 
     if (!assignment) {
@@ -26,13 +26,17 @@ const assignmentWorker = new Worker(
       return;
     }
 
-    await DriverProfile.findByIdAndUpdate(assignment.driver, {
-      isAvailable: true,
-    });
+    await DriverProfile.findByIdAndUpdate(
+      assignment.driver,
+      { isAvailable: true },
+      { returnDocument: "after" },
+    );
 
-    await Delivery.findByIdAndUpdate(assignment.delivery, {
-      status: "pending",
-    });
+    await Delivery.findByIdAndUpdate(
+      assignment.delivery,
+      { status: "pending" },
+      { returnDocument: "after" },
+    );
 
     await assignDriver(String(assignment.delivery));
   },

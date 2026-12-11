@@ -4,7 +4,16 @@ type AssignmentStatus =
   | "awaiting_response"
   | "accepted"
   | "rejected"
-  | "expired";
+  | "expired"
+  | "issue_reported"
+  | "cancelled";
+
+type DeliveryIssue =
+  | "vehicle_breakdown"
+  | "accident"
+  | "medical_emergency"
+  | "package_damaged"
+  | "other";
 
 interface IAssignment {
   delivery: Types.ObjectId;
@@ -12,6 +21,7 @@ interface IAssignment {
   status: AssignmentStatus;
   expiresAt: Date;
   respondedAt?: Date;
+  issue?: DeliveryIssue;
 }
 
 const assignmentSchema = new Schema<IAssignment>(
@@ -24,11 +34,28 @@ const assignmentSchema = new Schema<IAssignment>(
     },
     status: {
       type: String,
-      enum: ["awaiting_response", "accepted", "rejected", "expired"],
+      enum: [
+        "awaiting_response",
+        "accepted",
+        "rejected",
+        "expired",
+        "issue_reported",
+        "cancelled",
+      ],
       default: "awaiting_response",
     },
     expiresAt: { type: Date, required: true },
     respondedAt: { type: Date },
+    issue: {
+      type: String,
+      enum: [
+        "vehicle_breakdown",
+        "accident",
+        "medical_emergency",
+        "package_damaged",
+        "other",
+      ],
+    },
   },
   { timestamps: true },
 );

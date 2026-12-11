@@ -8,7 +8,7 @@ const pendingDeliveryQueue = new Queue("reassign-delivery", {
 pendingDeliveryQueue.upsertJobScheduler(
   "pending-delivery-check", //uniquely identifies the scheduler
   {
-    every: 2 * 60 * 1000,
+    every: 60 * 1000,
   },
   {
     name: "check-pending-deliveries", //identifies the type of job.
