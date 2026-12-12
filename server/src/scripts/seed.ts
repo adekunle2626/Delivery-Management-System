@@ -3,6 +3,7 @@ import { connectDb } from "../config/database";
 import { User } from "../models/User";
 import DriverProfile from "../models/Driver";
 import { Delivery } from "../models/Delivery";
+import { Assignment } from "../models/Assignment";
 
 export const seedDatabase = async () => {
   try {
@@ -11,6 +12,7 @@ export const seedDatabase = async () => {
     await User.deleteMany();
     await DriverProfile.deleteMany();
     await Delivery.deleteMany();
+    await Assignment.deleteMany();
 
     const customer = await User.create({
       firstName: "John",
@@ -68,6 +70,7 @@ export const seedDatabase = async () => {
         vehicle: "Motorcycle",
         plateNumber: "LAG-123-AA",
         isAvailable: true,
+        hasActiveDelivery: false,
         verificationStatus: "approved",
       },
       {
@@ -75,6 +78,7 @@ export const seedDatabase = async () => {
         vehicle: "Car",
         plateNumber: "LAG-456-BB",
         isAvailable: true,
+        hasActiveDelivery: false,
         verificationStatus: "approved",
       },
       {
@@ -82,6 +86,7 @@ export const seedDatabase = async () => {
         vehicle: "Van",
         plateNumber: "LAG-789-CC",
         isAvailable: true,
+        hasActiveDelivery: false,
         verificationStatus: "approved",
       },
     ]);

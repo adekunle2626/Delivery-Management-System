@@ -4,6 +4,7 @@ import {
   getProfiles,
   getProfile,
   updateProfile,
+  updateDriverAvailability,
 } from "../controllers/driverProfileController";
 import { requireAuth } from "../middleware/auth";
 import validate from "../middleware/validator";
@@ -31,6 +32,13 @@ router.get(
   /* #swagger.tags = ['Drivers'] */
   /* #swagger.security = [{ "bearerAuth": [] }] */
   getProfiles,
+);
+
+router.patch(
+  "/driver/profiles/available",
+  /* #swagger.tags = ['Drivers'] */
+  /* #swagger.security = [{ "bearerAuth": [] }] */
+  updateDriverAvailability,
 );
 
 router.get(

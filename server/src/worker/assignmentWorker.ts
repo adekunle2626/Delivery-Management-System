@@ -22,13 +22,9 @@ const assignmentWorker = new Worker(
       return;
     }
 
-    if (assignment.status !== "awaiting_response") {
-      return;
-    }
-
     await DriverProfile.findByIdAndUpdate(
       assignment.driver,
-      { isAvailable: true },
+      { hasActiveDelivery: false },
       { returnDocument: "after" },
     );
 

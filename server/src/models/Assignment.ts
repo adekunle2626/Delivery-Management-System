@@ -5,6 +5,7 @@ type AssignmentStatus =
   | "accepted"
   | "rejected"
   | "expired"
+  | "completed"
   | "issue_reported"
   | "cancelled";
 
@@ -40,6 +41,7 @@ const assignmentSchema = new Schema<IAssignment>(
         "rejected",
         "expired",
         "issue_reported",
+        "completed",
         "cancelled",
       ],
       default: "awaiting_response",

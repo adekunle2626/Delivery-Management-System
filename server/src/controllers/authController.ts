@@ -71,15 +71,15 @@ export const login = async (req: Request, res: Response) => {
   user.isOnline = true;
   await user.save();
 
-  if (user.role === "driver") {
-    const profile = await DriverProfile.findOne({ user: user._id });
+  // if (user.role === "driver") {
+  //   const profile = await DriverProfile.findOne({ user: user._id });
 
-    if (profile?.verificationStatus === "approved") {
-      profile.isAvailable = true;
+  //   if (profile?.verificationStatus === "approved") {
+  //     profile.isAvailable = true;
 
-      await profile?.save();
-    }
-  }
+  //     await profile?.save();
+  //   }
+  // }
 
   const accessToken = jwt.sign({ userId: user._id }, env.accessTokenSecret, {
     expiresIn: env.accessTokenExpiresIn as jwt.SignOptions["expiresIn"],
@@ -121,12 +121,12 @@ export const logout = async (req: Request, res: Response) => {
 
   // if the user is a driver, change their statuses
   if (user.role === "driver") {
-    const profile = await DriverProfile.findOne({ user: user._id });
+    const driver = await DriverProfile.findOne({ user: user._id });
 
-    if (profile) {
-      profile.isAvailable = false;
+    if (driver) {
+      driver.isAvailable = false;
 
-      profile.save();
+      driver.save();
     }
   }
 

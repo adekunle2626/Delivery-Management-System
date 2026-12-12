@@ -25,13 +25,13 @@ export const rejectAssignment = async (req: Request, res: Response) => {
   }
 
   //   find the assignment that matches the driver
-  const assignment = await Assignment.findById(assignmentId);
+  const assignment = await Assignment.findOne({
+    _id: assignmentId,
+    driver: driver._id,
+  });
+
   if (!assignment) {
     return res.status(404).json({ message: "Assignment not found" });
-  }
-
-  if (String(assignment.driver) !== String(driver._id)) {
-    return res.status(403).json({ message: "Forbidden" });
   }
 
   //   only reject an assignment thats waiting
@@ -47,7 +47,7 @@ export const rejectAssignment = async (req: Request, res: Response) => {
   await assignment.save();
 
   //   update the driver status
-  driver.isAvailable = true;
+  driver.hasActiveDelivery = false;
   await driver.save();
 
   // update the deliver status as well
@@ -72,52 +72,57 @@ export const acceptAssignment = async (req: Request, res: Response) => {
   const assignmentId = req.params.id;
 
   if (user.role !== "driver") {
-    return res
-      .status(403)
-      .json({ message: "Only drivers can pick up deliveries" });
+    return res.status(403).json({
+      message: "Only drivers can accept assignments",
+    });
   }
 
-  const driver = await DriverProfile.findOne({ user: user._id });
+  //claim a driver that and then update hasDelivery to true after
+  const driver = await DriverProfile.findOneAndUpdate(
+    {
+      user: user._id,
+    },
+    {
+      hasActiveDelivery: true,
+    },
+    {
+      returnDocument: "after",
+    },
+  );
 
   if (!driver) {
-    return res.status(404).json({ message: "Driver not found" });
+    return res.status(404).json({
+      message: "Driver not found or unavailable",
+    });
   }
 
-  const assignment = await Assignment.findById(assignmentId);
-  if (!assignment) {
-    return res.status(404).json({ message: "Assignment not found" });
-  }
-
-  if (String(assignment.driver) !== String(driver._id)) {
-    return res.status(403).json({ message: "Forbidden" });
-  }
-
-  if (!assignment) {
-    return res.status(404).json({ message: "Assignment not found" });
-  }
-
-  //   only accepts assignment thats waiting
-  if (assignment.status !== "awaiting_response") {
-    return res
-      .status(400)
-      .json({ message: "Assignment can no longer be accepted" });
-  }
-
-  // update the assignment status
-  assignment.status = "accepted";
-  assignment.respondedAt = new Date();
-  await assignment.save();
-
-  //   update the driver's status
-  driver.isAvailable = false;
-  driver.save();
-
-  // update the delivery status as well
-  await Delivery.findByIdAndUpdate(
-    assignment.delivery,
-    { status: "assigned" },
-    { new: true },
+  // atomically find an assignment with awaiting_response and update after
+  const assignment = await Assignment.findOneAndUpdate(
+    {
+      _id: assignmentId,
+      driver: driver._id,
+      status: "awaiting_response",
+    },
+    {
+      status: "accepted",
+      respondedAt: new Date(),
+    },
+    {
+      returnDocument: "after",
+    },
   );
+
+  if (!assignment) {
+    await DriverProfile.findByIdAndUpdate(driver._id, {
+      hasActiveDelivery: false,
+    });
+
+    return res.status(400).json({
+      message: "Assignment can no longer be accepted",
+    });
+  }
+
+  await Delivery.findByIdAndUpdate(assignment.delivery, { status: "assigned" });
 
   return res.status(200).json({
     message: "Assignment accepted successfully",
@@ -191,14 +196,13 @@ export const completeDelivery = async (req: Request, res: Response) => {
     return res.status(404).json({ message: "Driver not found" });
   }
 
-  const assignment = await Assignment.findById(assignmentId);
+  const assignment = await Assignment.findOne({
+    _id: assignmentId,
+    driver: driver._id,
+  });
 
   if (!assignment) {
     return res.status(404).json({ message: "Assignment not found" });
-  }
-
-  if (String(assignment.driver) !== String(driver._id)) {
-    return res.status(403).json({ message: "Forbidden" });
   }
 
   const delivery = await Delivery.findById(assignment.delivery);
@@ -234,8 +238,11 @@ export const completeDelivery = async (req: Request, res: Response) => {
   delivery.completedAt = new Date();
   await delivery.save();
 
-  driver.isAvailable = true;
+  driver.hasActiveDelivery = false;
   await driver.save();
+
+  assignment.status = "completed";
+  await assignment.save();
 
   return res
     .status(200)
@@ -300,7 +307,7 @@ export const reportDeliveryIssue = async (req: Request, res: Response) => {
   delivery.status = "pending";
   await delivery.save();
 
-  driver.isAvailable = true;
+  driver.hasActiveDelivery = false;
   await driver.save();
 
   await assignDriver(String(delivery._id));
@@ -354,7 +361,7 @@ export const failDelivery = async (req: Request, res: Response) => {
   delivery.status = "failed";
   await delivery.save();
 
-  driver.isAvailable = true;
+  driver.hasActiveDelivery = false;
   await driver.save();
 
   return res.status(200).json({
@@ -408,7 +415,7 @@ export const cancelDelivery = async (req: Request, res: Response) => {
     await assignment.save();
 
     await DriverProfile.findByIdAndUpdate(assignment.driver, {
-      isAvailable: true,
+      hasActiveDelivery: false,
     });
 
     delivery.status = "cancelled";

@@ -3,6 +3,7 @@ import { model, Schema, Types } from "mongoose";
 export interface IDriverProfile {
   user: Types.ObjectId;
   isAvailable: boolean;
+  hasActiveDelivery: boolean;
   vehicle: string;
   plateNumber: string;
   verificationStatus: "pending" | "approved" | "rejected";
@@ -21,6 +22,10 @@ const driverProfileSchema = new Schema<IDriverProfile>(
       unique: true,
     },
     isAvailable: { type: Boolean, required: true, default: false },
+    hasActiveDelivery: {
+      type: Boolean,
+      default: false,
+    },
     vehicle: { type: String, required: true },
     plateNumber: {
       type: String,

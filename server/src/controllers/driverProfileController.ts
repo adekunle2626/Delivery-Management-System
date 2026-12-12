@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import DriverProfile from "../models/Driver";
+import { Assignment } from "../models/Assignment";
 
 export const createDriverProfile = async (req: Request, res: Response) => {
   const { vehicle, plateNumber } = req.body ?? {};
@@ -120,29 +121,57 @@ export const updateDriverVerification = async (req: Request, res: Response) => {
     return res.status(400).json({ message: "Invalid verification status" });
   }
 
-  const profile = await DriverProfile.findOneAndUpdate(
+  const driver = await DriverProfile.findOneAndUpdate(
     { _id: driverProfileId },
     { verificationStatus },
     { returnDocument: "after", runValidators: true },
   );
 
-  if (!profile) {
+  if (!driver) {
     return res.status(404).json({ message: "Driver's profile not found" });
   }
 
-  if (profile.verificationStatus === "approved") {
-    profile.isAvailable = true;
+  if (driver.verificationStatus === "approved") {
+    driver.isAvailable = true;
 
-    await profile.save();
+    await driver.save();
   }
 
   return res.status(200).json({
     message: "Driver verification status updated successfully",
-    profile,
+    driver,
     user: {
       firstName: user.firstName,
       lastName: user.lastName,
       email: user.email,
     },
   });
+};
+
+export const updateDriverAvailability = async (req: Request, res: Response) => {
+  const { isAvailable } = req.body ?? {};
+
+  const user = req.user!;
+
+  if (user.role !== "driver") {
+    return res.status(403).json({ message: "Forbidden" });
+  }
+  const driver = await DriverProfile.findOne({
+    user: user._id,
+    verificationStatus: "approved",
+  });
+
+  if (!driver) {
+    return res.status(404).json({ message: "Driver not found" });
+  }
+
+  if (typeof isAvailable !== "boolean") {
+    return res.status(400).json({ message: "Invalid availability status" });
+  }
+  driver.isAvailable = isAvailable;
+  await driver.save();
+
+  return res
+    .status(200)
+    .json({ message: "Availability status successfully updated" });
 };

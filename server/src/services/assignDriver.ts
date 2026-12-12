@@ -15,6 +15,7 @@ export const assignDriver = async (deliveryId: string) => {
   // find a driver thats not already been assigned delivery to and, $nin means not in
   const driver = await DriverProfile.findOne({
     isAvailable: true,
+    hasActiveDelivery: false,
     verificationStatus: "approved",
     _id: { $nin: assignedDriversIds },
   });
@@ -36,12 +37,14 @@ export const assignDriver = async (deliveryId: string) => {
     { delay: 5 * 60 * 1000 },
   );
 
-  driver.isAvailable = false;
+  driver.hasActiveDelivery = true;
   await driver.save();
 
-  await Delivery.findByIdAndUpdate(deliveryId, {
-    status: "assigned",
-  });
+  await Delivery.findByIdAndUpdate(
+    deliveryId,
+    { status: "assigned" },
+    { returnDocument: "after" },
+  );
 
   return { assignment };
 };
