@@ -8,7 +8,6 @@ export interface IDriverProfile {
   plateNumber: string;
   verificationStatus: "pending" | "approved" | "rejected";
   totalDeliveries: number;
-  rating: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -37,12 +36,6 @@ const driverProfileSchema = new Schema<IDriverProfile>(
       type: Number,
       default: 0,
       min: 0,
-    },
-    rating: {
-      type: Number,
-      default: 0,
-      min: 0,
-      max: 5,
     },
     verificationStatus: {
       type: String,

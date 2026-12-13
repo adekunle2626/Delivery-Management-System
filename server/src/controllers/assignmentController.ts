@@ -4,6 +4,7 @@ import { Delivery } from "../models/Delivery";
 import DriverProfile from "../models/Driver";
 import { assignDriver } from "../services/assignDriver";
 import uploadToCloudinary from "../services/uploadToCloudinary";
+import { de } from "zod/locales";
 
 export const rejectAssignment = async (req: Request, res: Response) => {
   const assignmentId = req.params.id;
@@ -243,6 +244,10 @@ export const completeDelivery = async (req: Request, res: Response) => {
 
   assignment.status = "completed";
   await assignment.save();
+
+  await DriverProfile.findByIdAndUpdate(assignment.driver, {
+    $inc: { totalDeliveries: 1 },
+  });
 
   return res
     .status(200)
