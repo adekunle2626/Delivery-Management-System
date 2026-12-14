@@ -3,7 +3,9 @@ import { rejectAssignment } from "../controllers/assignmentController";
 import {
   acceptAssignment,
   pickupDelivery,
-  completeDelivery,reportDeliveryIssue, failDelivery, cancelDelivery
+  completeDelivery,
+  reportDeliveryIssue,
+  failDelivery,
 } from "../controllers/assignmentController";
 import { requireAuth } from "../middleware/auth";
 import upload from "../middleware/upload";
@@ -59,13 +61,6 @@ router.post(
   /* #swagger.tags = ['Assignments'] */
   /* #swagger.security = [{ "bearerAuth": [] }] */
   failDelivery,
-);
-
-router.post(
-  "/assignment/:id/cancel",
-  /* #swagger.tags = ['Assignments'] */
-  /* #swagger.security = [{ "bearerAuth": [] }] */
-  cancelDelivery,
 );
 
 export default router;

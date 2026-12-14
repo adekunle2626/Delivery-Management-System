@@ -1,9 +1,13 @@
 import mongoose from "mongoose";
 import { env } from "./env";
 
-export const connectDb = async () => {
+export const connectDb = async (uri = env.mongoURI) => {
   try {
-    await mongoose.connect(env.mongoURI);
+    // anything test related should use the test db
+    if (process.env.NODE_ENV === "test" && uri !== env.mongoTestURI) {
+      throw new Error("Tests must use the test database");
+    }
+    await mongoose.connect(uri);
     console.log("Connected to MongoDb successfully");
   } catch (error) {
     console.error("MongoDb connection failed:", error);

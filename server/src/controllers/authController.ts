@@ -4,7 +4,6 @@ import jwt from "jsonwebtoken";
 import { env } from "../config/env";
 import DriverProfile from "../models/Driver";
 import bcrypt from "bcryptjs";
-import { profile } from "node:console";
 
 export const register = async (req: Request, res: Response) => {
   const { firstName, lastName, email, phone, password, role } = req.body ?? {};
