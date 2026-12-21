@@ -4,6 +4,7 @@ import { User } from "../models/User";
 import jwt from "jsonwebtoken";
 import { env } from "../config/env";
 import { Assignment } from "../models/Assignment";
+import { Delivery } from "../models/Delivery";
 
 export const createTestUser = async () => {
   const response = await request(app).post("/api/register").send({
@@ -97,6 +98,7 @@ export const createTestAssignment = async () => {
     status: "awaiting_response",
     expiresAt: new Date(Date.now() + 5 * 60 * 1000),
   });
+  const deliveryDocument = await Delivery.findById(delivery.body.delivery._id);
 
-  return { assignment, driver };
+  return { assignment, driver, delivery: deliveryDocument };
 };

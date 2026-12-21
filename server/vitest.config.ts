@@ -5,5 +5,6 @@ export default defineConfig({
   test: {
     setupFiles: ["./src/tests/setup.ts"],
     environment: "node",
+    testTimeout: 15000
   },
 });

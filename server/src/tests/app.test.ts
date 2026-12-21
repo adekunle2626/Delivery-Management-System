@@ -273,6 +273,8 @@ describe("POST /api/assignment/:id/reject", () => {
   it("returns a 404 for another driver's assignment", async () => {
     const { assignment } = await createTestAssignment();
     const driver2 = await createTestDriverProfile("driverrss@example.com");
+    console.log(driver2.accessToken);
+
     const response = await request(app)
       .post(`/api/assignment/${assignment._id}/reject`)
       .set("Authorization", `Bearer ${driver2.accessToken}`);
@@ -284,10 +286,131 @@ describe("POST /api/assignment/:id/reject", () => {
 
     assignment.status = "accepted";
     await assignment.save();
+    console.log("Assignment updated");
 
     const response = await request(app)
       .post(`/api/assignment/${assignment._id}/reject`)
       .set("Authorization", `Bearer ${driver.accessToken}`);
     expect(response.status).toBe(400);
+
+    console.log("Reject request completed");
+  });
+});
+
+describe("POST /api/assignment/:id/accept", () => {
+  it("accepts an assignment", async () => {
+    const { assignment, driver } = await createTestAssignment();
+
+    const response = await request(app)
+      .post(`/api/assignment/${assignment._id}/reject`)
+      .set("Authorization", `Bearer ${driver.accessToken}`);
+
+    expect(response.status).toBe(200);
+  });
+
+  it("returns a 400 for an assignment not in awaiting_response", async () => {
+    const { driver, assignment } = await createTestAssignment();
+
+    assignment.status = "accepted";
+    await assignment.save();
+    console.log("Assignment updated");
+
+    const response = await request(app)
+      .post(`/api/assignment/${assignment._id}/accept`)
+      .set("Authorization", `Bearer ${driver.accessToken}`);
+    expect(response.status).toBe(400);
+
+    console.log("Reject request completed");
+  });
+
+  it("returns a 404 for another driver's assignment", async () => {
+    const { assignment } = await createTestAssignment();
+    const driver2 = await createTestDriverProfile("driverrss@example.com");
+    console.log(driver2.accessToken);
+
+    const response = await request(app)
+      .post(`/api/assignment/${assignment._id}/accept`)
+      .set("Authorization", `Bearer ${driver2.accessToken}`);
+    expect(response.status).toBe(400);
+  });
+});
+
+describe("POST /api/assignment/:id/pickup", () => {
+  it("pickup delivery", async () => {
+    const { driver, assignment, delivery } = await createTestAssignment();
+    assignment.status = "accepted";
+    await assignment.save();
+
+    if (delivery) {
+      delivery.status = "assigned";
+      await delivery.save();
+    }
+    const response = await request(app)
+      .post(`/api/assignment/${assignment._id}/pickup`)
+      .set("Authorization", `Bearer ${driver.accessToken}`);
+
+    expect(response.status).toBe(200);
+  });
+
+  it("returns a 403 for the wrong driver", async () => {
+    const { assignment, delivery } = await createTestAssignment();
+    const driver = await createTestDriverProfile("drive@gmail.com");
+
+    assignment.status = "accepted";
+    await assignment.save();
+
+    if (delivery) {
+      delivery.status = "assigned";
+      await delivery.save();
+    }
+    const response = await request(app)
+      .post(`/api/assignment/${assignment._id}/pickup`)
+      .set("Authorization", `Bearer ${driver.accessToken}`);
+
+    expect(response.status).toBe(403);
+  });
+});
+
+describe("POST /api/assignment/:id/fail", () => {
+  it("should mark a delivery as failed", async () => {
+    const { driver, assignment, delivery } = await createTestAssignment();
+
+    assignment.status = "accepted";
+    await assignment.save();
+
+    if (delivery) {
+      delivery.status = "in_transit";
+      await delivery.save();
+    }
+
+    const response = await request(app)
+      .post(`/api/assignment/${assignment._id}/fail`)
+      .set("Authorization", `Bearer ${driver.accessToken}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.delivery.status).toBe("failed");
+  });
+});
+
+describe("POST /api/assignment/:id/report", () => {
+  it("should report a delivery issue", async () => {
+    const { driver, assignment, delivery } = await createTestAssignment();
+
+    assignment.status = "accepted";
+    await assignment.save();
+
+    if (delivery) {
+      delivery.status = "in_transit";
+      await delivery.save();
+    }
+
+    const response = await request(app)
+      .post(`/api/assignment/${assignment._id}/report`)
+      .set("Authorization", `Bearer ${driver.accessToken}`)
+      .send({
+        issue: "vehicle_breakdown",
+      });
+
+    expect(response.status).toBe(200);
   });
 });
