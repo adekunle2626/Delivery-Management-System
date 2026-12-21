@@ -3,9 +3,7 @@ import { rejectAssignment } from "../controllers/assignmentController";
 import {
   acceptAssignment,
   pickupDelivery,
-  completeDelivery,
-  reportDeliveryIssue,
-  failDelivery,
+  completeDelivery,reportDeliveryIssue, failDelivery
 } from "../controllers/assignmentController";
 import { requireAuth } from "../middleware/auth";
 import upload from "../middleware/upload";
@@ -62,5 +60,7 @@ router.post(
   /* #swagger.security = [{ "bearerAuth": [] }] */
   failDelivery,
 );
+
+
 
 export default router;

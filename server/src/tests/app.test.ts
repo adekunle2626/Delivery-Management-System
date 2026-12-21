@@ -1,7 +1,13 @@
 import { describe, it, expect } from "vitest";
 import request from "supertest";
 import app from "../app";
-import { createTestAdmin, createTestUser } from "./helpers";
+import {
+  createTestAdmin,
+  createTestAssignment,
+  createTestDriver,
+  createTestDriverProfile,
+  createTestUser,
+} from "./helpers";
 
 // test the health check
 describe("GET /", () => {
@@ -154,7 +160,6 @@ describe("POST /api/delivery/create", () => {
   });
 });
 
-// admin can get deliveries
 describe("GET /api/delivery", () => {
   it("should return all the deliveries in the db", async () => {
     const admin = await createTestAdmin();
@@ -164,5 +169,125 @@ describe("GET /api/delivery", () => {
       .set("Authorization", `Bearer ${admin.accessToken}`);
 
     expect(response.status).toBe(200);
+  });
+
+  it("should return user's deliveries", async () => {
+    const user = await createTestUser();
+
+    const response = await request(app)
+      .get("/api/delivery")
+      .set("Authorization", `Bearer ${user.accessToken}`);
+
+    expect(response.status).toBe(200);
+  });
+
+  it("should return deliveries associated with driver", async () => {
+    const driver = await createTestDriver("driver@example.com");
+
+    const response = await request(app)
+      .get("/api/delivery")
+      .set("Authorization", `Bearer ${driver.accessToken}`);
+
+    expect(response.status).toBe(200);
+  });
+});
+
+describe("GET /api/delivery/:id", () => {
+  it("should return a single delivery", async () => {
+    const user = await createTestUser();
+
+    const delivery = await request(app)
+      .post("/api/delivery/create")
+      .set("Authorization", `Bearer ${user.accessToken}`)
+      .send({
+        item: "an item",
+        description: "",
+        specialInstructions: "",
+        senderPhone: "08044677829",
+        recipientName: `${user.firstName} ${user.lastName}`,
+        recipientPhone: "09022366712",
+        pickupAddress: "anthony",
+        deliveryAddress: "anthony",
+      });
+
+    expect(delivery.status).toBe(201);
+
+    const response = await request(app)
+      .get(`/api/delivery/${delivery.body.delivery._id}`)
+      .set("Authorization", `Bearer ${user.accessToken}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body._id).toBe(delivery.body.delivery._id);
+  });
+});
+
+describe("POST /api/delivery/:id/cancel", () => {
+  it("cancels delivery", async () => {
+    const user = await createTestUser();
+
+    const delivery = await request(app)
+      .post("/api/delivery/create")
+      .set("Authorization", `Bearer ${user.accessToken}`)
+      .send({
+        item: "an item",
+        description: "",
+        specialInstructions: "",
+        senderPhone: "08044677829",
+        recipientName: `${user.firstName} ${user.lastName}`,
+        recipientPhone: "09022366712",
+        pickupAddress: "anthony",
+        deliveryAddress: "anthony",
+      });
+
+    expect(delivery.status).toBe(201);
+
+    const response = await request(app)
+      .post(`/api/delivery/${delivery.body.delivery._id}/cancel`)
+      .set("Authorization", `Bearer ${user.accessToken}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.delivery._id).toBe(delivery.body.delivery._id);
+  });
+});
+
+describe("POST /api/assignment/:id/reject", () => {
+  it("rejects an assignment", async () => {
+    const { assignment, driver } = await createTestAssignment();
+
+    const response = await request(app)
+      .post(`/api/assignment/${assignment._id}/reject`)
+      .set("Authorization", `Bearer ${driver.accessToken}`);
+
+    expect(response.status).toBe(200);
+  });
+
+  it("returns a 404 for a non existing assignment", async () => {
+    const driver = await createTestDriver("driverrr@example.com");
+
+    const response = await request(app)
+      .post(`/api/assignment/507f1f77bcf86cd799439011/reject`)
+      .set("Authorization", `Bearer ${driver.accessToken}`);
+    expect(response.status).toBe(404);
+  });
+
+  it("returns a 404 for another driver's assignment", async () => {
+    const { assignment } = await createTestAssignment();
+    const driver2 = await createTestDriverProfile("driverrss@example.com");
+    const response = await request(app)
+      .post(`/api/assignment/${assignment._id}/reject`)
+      .set("Authorization", `Bearer ${driver2.accessToken}`);
+    expect(response.status).toBe(404);
+  });
+
+  it("returns a 400 for an assignment not in awaiting_response", async () => {
+    const { driver, assignment } = await createTestAssignment();
+
+    assignment.status = "accepted";
+    await assignment.save();
+
+    const response = await request(app)
+      .post(`/api/assignment/${assignment._id}/reject`)
+      .set("Authorization", `Bearer ${driver.accessToken}`);
+    expect(response.status).toBe(400);
   });
 });

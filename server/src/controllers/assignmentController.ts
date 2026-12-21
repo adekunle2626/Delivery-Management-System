@@ -4,7 +4,6 @@ import { Delivery } from "../models/Delivery";
 import DriverProfile from "../models/Driver";
 import { assignDriver } from "../services/assignDriver";
 import uploadToCloudinary from "../services/uploadToCloudinary";
-import { de } from "zod/locales";
 
 export const rejectAssignment = async (req: Request, res: Response) => {
   const assignmentId = req.params.id;
@@ -63,7 +62,7 @@ export const rejectAssignment = async (req: Request, res: Response) => {
   //   trigger the assignDriver func so as to find another driver for the delivery
   await assignDriver(String(assignment.delivery));
 
-  return res.status(201).json({
+  return res.status(200).json({
     message: "Assignment rejected successfully",
   });
 };
