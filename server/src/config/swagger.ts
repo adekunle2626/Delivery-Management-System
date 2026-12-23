@@ -6,9 +6,9 @@ const doc = {
     description: "API documentation for the Delivery Management System",
     version: "1.0.0",
   },
-  host: "localhost:5000",
+  host: process.env.RENDER_EXTERNAL_HOSTNAME || "localhost:5000",
   basePath: "/api",
-  schemes: ["http"],
+  schemes: process.env.RENDER_EXTERNAL_HOSTNAME ? ["https"] : ["http"],
   securityDefinitions: {
     bearerAuth: {
       type: "apiKey",
