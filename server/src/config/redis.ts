@@ -13,10 +13,12 @@ const redis =
         maxRetriesPerRequest: null,
       });
 
-redis.on("ready", () => console.log("Redis is ready"));
+console.log("NODE_ENV:", process.env.NODE_ENV);
+console.log("REDIS_URL configured:", Boolean(env.redisUrl));
+console.log("Redis target:", new URL(env.redisUrl).hostname);
 
-redis.on("error", (err) => console.error("Redis error:", err));
-
-redis.on("connect", () => console.log("Redis connected"));
+redis.on("ready", () => console.log("Redis READY"));
+redis.on("close", () => console.log("Redis connection closed"));
+redis.on("reconnecting", () => console.log("Redis reconnecting"));
 
 export default redis;
