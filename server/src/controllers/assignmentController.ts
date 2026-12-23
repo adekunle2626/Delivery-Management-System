@@ -4,6 +4,7 @@ import { Delivery } from "../models/Delivery";
 import DriverProfile from "../models/Driver";
 import { assignDriver } from "../services/assignDriver";
 import uploadToCloudinary from "../services/uploadToCloudinary";
+import { sendNotification } from "../config/socket";
 
 export const rejectAssignment = async (req: Request, res: Response) => {
   const assignmentId = req.params.id;
@@ -51,7 +52,7 @@ export const rejectAssignment = async (req: Request, res: Response) => {
   await driver.save();
 
   // update the deliver status as well
-  await Delivery.findByIdAndUpdate(
+  const delivery = await Delivery.findByIdAndUpdate(
     assignment.delivery,
     {
       status: "pending",
@@ -61,6 +62,14 @@ export const rejectAssignment = async (req: Request, res: Response) => {
 
   //   trigger the assignDriver func so as to find another driver for the delivery
   await assignDriver(String(assignment.delivery));
+
+  if (delivery) {
+    sendNotification(delivery.customer.toString(), "delivery:rejected", {
+      deliveryId: delivery._id,
+      message:
+        "Your driver declined the delivery. We're finding another driver.",
+    });
+  }
 
   return res.status(200).json({
     message: "Assignment rejected successfully",
@@ -122,7 +131,16 @@ export const acceptAssignment = async (req: Request, res: Response) => {
     });
   }
 
-  await Delivery.findByIdAndUpdate(assignment.delivery, { status: "assigned" });
+  const delivery = await Delivery.findByIdAndUpdate(assignment.delivery, {
+    status: "assigned",
+  });
+
+  if (delivery) {
+    sendNotification(delivery.customer.toString(), "delivery:accepted", {
+      deliveryId: delivery._id,
+      message: "Your driver has accepted the delivery",
+    });
+  }
 
   return res.status(200).json({
     message: "Assignment accepted successfully",
@@ -170,6 +188,12 @@ export const pickupDelivery = async (req: Request, res: Response) => {
 
   delivery.status = "in_transit";
   await delivery.save();
+
+  sendNotification(delivery.customer.toString(), "delivery:in_transit", {
+    deliveryId: delivery._id,
+    message:
+      "Your driver has picked up your delivery.",
+  });
 
   return res.status(200).json({
     message: "Package successfully picked up",
@@ -316,6 +340,12 @@ export const reportDeliveryIssue = async (req: Request, res: Response) => {
 
   await assignDriver(String(delivery._id));
 
+  sendNotification(delivery.customer.toString(), "delivery:issue_reported", {
+    deliveryId: delivery._id,
+    message:
+      "An issue occurred with the delivery. We're finding another driver.",
+  });
+
   return res
     .status(200)
     .json({ message: "Delivery issue reported. Reassignment initiated." });
@@ -373,4 +403,3 @@ export const failDelivery = async (req: Request, res: Response) => {
     delivery,
   });
 };
-

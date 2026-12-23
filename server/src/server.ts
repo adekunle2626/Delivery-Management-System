@@ -1,11 +1,12 @@
 import app from "./app";
 import mongoose from "mongoose";
-import { Server } from "http";
+import { Server, createServer } from "http";
 import { env } from "./config/env";
 import { connectDb } from "./config/database";
 import assignmentWorker from "./worker/assignmentWorker";
 import pendingDeliveryWorker from "./worker/pendingDeliveryWorker";
 import pendingDeliveryQueue from "./queue/pendingDeliveryQueue";
+import { initializeSocket } from "./config/socket";
 
 let server: Server;
 
@@ -14,7 +15,11 @@ const PORT = env.port;
 const startServer = async () => {
   await connectDb();
 
-  server = app.listen(PORT, () => {
+  server = createServer(app);
+
+  initializeSocket(server)
+
+  server.listen(PORT, () => {
     console.log(`Server is running on http://localhost:${PORT}`);
   });
 };

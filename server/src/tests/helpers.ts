@@ -6,11 +6,13 @@ import { env } from "../config/env";
 import { Assignment } from "../models/Assignment";
 import { Delivery } from "../models/Delivery";
 
-export const createTestUser = async () => {
+export const createTestUser = async (
+  email: string = "john.doe@example.com",
+) => {
   const response = await request(app).post("/api/register").send({
     firstName: "John",
     lastName: "Doe",
-    email: "john.doe@example.com",
+    email,
     phone: "08012345678",
     password: "password123",
     role: "customer",
@@ -23,7 +25,9 @@ export const createTestUser = async () => {
   };
 };
 
-export const createTestDriver = async (email:string = "driver@example.com") => {
+export const createTestDriver = async (
+  email: string = "driver@example.com",
+) => {
   const response = await request(app).post("/api/register").send({
     firstName: "Driver",
     lastName: "User",
@@ -100,5 +104,5 @@ export const createTestAssignment = async () => {
   });
   const deliveryDocument = await Delivery.findById(delivery.body.delivery._id);
 
-  return { assignment, driver, delivery: deliveryDocument };
+  return { assignment, driver, delivery: deliveryDocument, customer: user };
 };
