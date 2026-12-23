@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "build": "tsc && copyfiles -u 1 src/config/swagger-output.json dist",
+    "build": "npm run swagger && tsc && copyfiles -u 1 src/config/swagger-output.json dist",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
     "swagger": "tsx src/config/swagger.ts",
