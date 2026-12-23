@@ -34,7 +34,7 @@ export const assignDriver = async (deliveryId: string) => {
   await assignmentQueue.add(
     "assignment-expiration",
     { assignmentId: assignment._id },
-    { delay: 5 * 60 * 1000 },
+    { delay: 10 * 60 * 1000 },
   );
 
   driver.hasActiveDelivery = true;

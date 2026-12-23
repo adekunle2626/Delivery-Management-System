@@ -8,6 +8,8 @@ import {
   createTestDriverProfile,
   createTestUser,
 } from "./helpers";
+import DriverProfile from "../models/Driver";
+import { Assignment } from "../models/Assignment";
 
 // test the health check
 describe("GET /", () => {
@@ -291,7 +293,7 @@ describe("POST /api/assignment/:id/reject", () => {
     const response = await request(app)
       .post(`/api/assignment/${assignment._id}/reject`)
       .set("Authorization", `Bearer ${driver.accessToken}`);
-    expect(response.status).toBe(400);
+    expect(response.status).toBe(404);
 
     console.log("Reject request completed");
   });
@@ -308,19 +310,19 @@ describe("POST /api/assignment/:id/accept", () => {
     expect(response.status).toBe(200);
   });
 
-  it("returns a 400 for an assignment not in awaiting_response", async () => {
+  it("returns a 404 for an assignment not in awaiting_response", async () => {
     const { driver, assignment } = await createTestAssignment();
 
     assignment.status = "accepted";
     await assignment.save();
-    console.log("Assignment updated");
+    // console.log("Assignment updated");
 
     const response = await request(app)
       .post(`/api/assignment/${assignment._id}/accept`)
       .set("Authorization", `Bearer ${driver.accessToken}`);
-    expect(response.status).toBe(400);
+    expect(response.status).toBe(404);
 
-    console.log("Reject request completed");
+    // console.log("Reject request completed");
   });
 
   it("returns a 404 for another driver's assignment", async () => {
@@ -331,7 +333,7 @@ describe("POST /api/assignment/:id/accept", () => {
     const response = await request(app)
       .post(`/api/assignment/${assignment._id}/accept`)
       .set("Authorization", `Bearer ${driver2.accessToken}`);
-    expect(response.status).toBe(400);
+    expect(response.status).toBe(404);
   });
 });
 
@@ -426,6 +428,8 @@ describe("PATCH /api/driver/profiles/:id/verification", () => {
       .send({ verificationStatus: "approved" });
 
     expect(response.status).toBe(200);
+    expect(response.body.driver.verificationStatus).toBe("approved");
+    expect(response.body.driver.isAvailable).toBe(true);
   });
 
   it("should return a 403 for a regular user", async () => {
@@ -438,5 +442,22 @@ describe("PATCH /api/driver/profiles/:id/verification", () => {
       .send({ verificationStatus: "approved" });
 
     expect(response.status).toBe(403);
+  });
+});
+
+describe("POST api/assignment/:id/accept", () => {
+  it("should prevent a driver with active delivery from accepting another delivery", async () => {
+    const { assignment, driver } = await createTestAssignment();
+
+    await DriverProfile.findByIdAndUpdate(driver._id, {
+      hasActiveDelivery: true,
+    });
+
+    const response = await request(app)
+      .post(`/api/assignment/${assignment._id}/accept`)
+      .set("Authorization", `Bearer ${driver.accessToken}`);
+
+    expect(response.status).toBe(404);
+    expect(response.body.message).toBe("Driver not found or unavailable");
   });
 });

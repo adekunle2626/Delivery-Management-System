@@ -38,8 +38,8 @@ export const rejectAssignment = async (req: Request, res: Response) => {
   //   only reject an assignment thats waiting
   if (assignment.status !== "awaiting_response") {
     return res
-      .status(400)
-      .json({ message: "Assignment can no longer be rejected" });
+      .status(404)
+      .json({ message: "Assignment cannot be found" });
   }
 
   //   now reject the assignment and update
@@ -90,6 +90,8 @@ export const acceptAssignment = async (req: Request, res: Response) => {
   const driver = await DriverProfile.findOneAndUpdate(
     {
       user: user._id,
+      hasActiveDelivery: false,
+      isAvailable: true,
     },
     {
       hasActiveDelivery: true,
@@ -126,7 +128,7 @@ export const acceptAssignment = async (req: Request, res: Response) => {
       hasActiveDelivery: false,
     });
 
-    return res.status(400).json({
+    return res.status(404).json({
       message: "Assignment can no longer be accepted",
     });
   }
@@ -191,8 +193,7 @@ export const pickupDelivery = async (req: Request, res: Response) => {
 
   sendNotification(delivery.customer.toString(), "delivery:in_transit", {
     deliveryId: delivery._id,
-    message:
-      "Your driver has picked up your delivery.",
+    message: "Your driver has picked up your delivery.",
   });
 
   return res.status(200).json({
