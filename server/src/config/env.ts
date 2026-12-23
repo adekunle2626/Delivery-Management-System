@@ -43,4 +43,6 @@ export const env = {
   cloudinaryApiSecret: process.env.CLOUDINARY_API_SECRET || "",
 
   mongoTestURI: process.env.MONGO_TEST_URI || "",
+
+  redisUrl: process.env.REDIS_URL!,
 };
