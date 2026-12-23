@@ -13,4 +13,10 @@ const redis =
         maxRetriesPerRequest: null,
       });
 
+redis.on("ready", () => console.log("Redis is ready"));
+
+redis.on("error", (err) => console.error("Redis error:", err));
+
+redis.on("connect", () => console.log("Redis connected"));
+
 export default redis;
