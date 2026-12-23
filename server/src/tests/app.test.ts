@@ -414,3 +414,29 @@ describe("POST /api/assignment/:id/report", () => {
     expect(response.status).toBe(200);
   });
 });
+
+describe("PATCH /api/driver/profiles/:id/verification", () => {
+  it("should update a driver's verification status", async () => {
+    const admin = await createTestAdmin();
+    const driver = await createTestDriverProfile();
+
+    const response = await request(app)
+      .patch(`/api/driver/profiles/${driver._id}/verification`)
+      .set("Authorization", `Bearer ${admin.accessToken}`)
+      .send({ verificationStatus: "approved" });
+
+    expect(response.status).toBe(200);
+  });
+
+  it("should return a 403 for a regular user", async () => {
+    const user = await createTestUser();
+    const driver = await createTestDriverProfile();
+
+    const response = await request(app)
+      .patch(`/api/driver/profiles/${driver._id}/verification`)
+      .set("Authorization", `Bearer ${user.accessToken}`)
+      .send({ verificationStatus: "approved" });
+
+    expect(response.status).toBe(403);
+  });
+});

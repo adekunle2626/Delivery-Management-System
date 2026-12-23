@@ -1,6 +1,5 @@
 import { Request, Response } from "express";
 import DriverProfile from "../models/Driver";
-import { Assignment } from "../models/Assignment";
 
 export const createDriverProfile = async (req: Request, res: Response) => {
   const { vehicle, plateNumber } = req.body ?? {};
@@ -115,12 +114,6 @@ export const updateDriverVerification = async (req: Request, res: Response) => {
 
   const user = req.user!;
 
-  // as const makes the array itself readonly and preserves the exact value types
-  const allowedStatuses = ["approved", "rejected"] as const;
-  if (!allowedStatuses.includes(verificationStatus)) {
-    return res.status(400).json({ message: "Invalid verification status" });
-  }
-
   const driver = await DriverProfile.findOneAndUpdate(
     { _id: driverProfileId },
     { verificationStatus },
@@ -129,6 +122,12 @@ export const updateDriverVerification = async (req: Request, res: Response) => {
 
   if (!driver) {
     return res.status(404).json({ message: "Driver's profile not found" });
+  }
+
+  // as const makes the array itself readonly and preserves the exact value types
+  const allowedStatuses = ["approved", "rejected"] as const;
+  if (!allowedStatuses.includes(verificationStatus)) {
+    return res.status(400).json({ message: "Invalid verification status" });
   }
 
   if (driver.verificationStatus === "approved") {
